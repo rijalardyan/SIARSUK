@@ -1,5 +1,15 @@
-# Object file
-*.o
+# Konfigurasi sensitif per server (dibuat dari config/db.example.php)
+config/db.php
+.env
 
-# Ada Library Information
-*.ali
+# Arsip file surat yang diunggah pengguna
+uploads/*
+!uploads/.gitkeep
+!uploads/.htaccess
+
+# File sementara, log, dan OS/Editor
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
