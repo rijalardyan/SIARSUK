@@ -1,0 +1,12 @@
+# Blokir eksekusi skrip PHP/CGI di folder arsip upload (Apache)
+<FilesMatch "\.(php|php[3-8]|phtml|phar|pl|py|jsp|asp|sh|cgi)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+Options -Indexes -ExecCGI
