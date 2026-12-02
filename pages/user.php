@@ -120,8 +120,8 @@ include __DIR__ . '/../includes/sidebar.php';
                 <label>Role</label>
                 <select name="role" required>
                     <option value="staf"     <?= ($editData && $editData['role'] === 'staf') ? 'selected' : '' ?>>Staf</option>
-                    <option value="admin_tu" <?= ($editData && $editData['role'] === 'admin_tu') ? 'selected' : '' ?>>Admin TU</option>
-                    <option value="kepsek"   <?= ($editData && $editData['role'] === 'kepsek') ? 'selected' : '' ?>>Kepala Sekolah</option>
+                    <option value="admin_tu" <?= ($editData && $editData['role'] === 'admin_tu') ? 'selected' : '' ?>>Administrator</option>
+                    <option value="kepsek"   <?= ($editData && $editData['role'] === 'kepsek') ? 'selected' : '' ?>>Kepala/Pimpinan</option>
                 </select>
 
                 <div class="form-actions">
@@ -150,7 +150,7 @@ include __DIR__ . '/../includes/sidebar.php';
                         <td><?= htmlspecialchars($u['username']) ?></td>
                         <td>
                             <span class="badge-role badge-<?= htmlspecialchars($u['role']) ?>">
-                                <?= ucwords(str_replace('_', ' ', $u['role'])) ?>
+                                <?= htmlspecialchars(role_label($u['role'])) ?>
                             </span>
                         </td>
                         <td class="action-cell">

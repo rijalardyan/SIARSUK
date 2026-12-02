@@ -5,10 +5,10 @@
 /**
  * Validasi dan simpan file arsip ke folder uploads/.
  *
- * @param array      $file      Entri $_FILES['file_arsip']
- * @param int|string $noUrut    Nomor urut surat untuk penamaan file
- * @param string|null &$error   Pesan error jika gagal
- * @return string|null          Nama file tersimpan atau null jika gagal
+ * @param array       $file    Entri $_FILES['file_arsip']
+ * @param int|string  $noUrut  Nomor urut surat untuk penamaan file
+ * @param string|null &$error  Pesan error jika gagal
+ * @return string|null         Nama file tersimpan atau null jika gagal
  */
 function simpanFileArsip(array $file, $noUrut, ?string &$error): ?string
 {

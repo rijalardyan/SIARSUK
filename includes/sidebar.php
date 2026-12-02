@@ -11,6 +11,7 @@ function isActive($file)
 <aside class="sidebar no-print">
     <div class="sidebar-brand">
         <h3>Sistem Arsip Surat Keluar</h3>
+        <small><?= htmlspecialchars(APP_VERSION) ?></small>
         <small>Instansi</small>
         <small><?= htmlspecialchars(app_instansi()) ?></small>
     </div>
@@ -20,7 +21,7 @@ function isActive($file)
         <div class="user-info">
             <strong><?= htmlspecialchars($_SESSION['nama']) ?></strong>
             <span class="badge-role badge-<?= htmlspecialchars($_SESSION['role']) ?>">
-                <?= ucwords(str_replace('_', ' ', $_SESSION['role'])) ?>
+                <?= htmlspecialchars(role_label($_SESSION['role'])) ?>
             </span>
         </div>
     </div>

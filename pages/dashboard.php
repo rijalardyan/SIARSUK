@@ -39,7 +39,7 @@ $res = $conn->query("SELECT COUNT(*) AS c FROM kategori");
 if ($res) $totalKategori = (int) $res->fetch_assoc()['c'];
 
 // ============================================================
-// 4. TOTAL USER (khusus admin TU)
+// 4. TOTAL USER (khusus Administrator)
 // ============================================================
 $totalUser = 0;
 if ($_SESSION['role'] === 'admin_tu') {

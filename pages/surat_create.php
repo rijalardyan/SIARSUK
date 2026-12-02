@@ -175,12 +175,10 @@ include __DIR__ . '/../includes/sidebar.php';
                 </div>
 
                 <label>Tujuan Surat</label>
-                <input type="text" name="tujuan" required maxlength="255"
-                       placeholder="Contoh: Dinas Pendidikan Kota X">
+                <input type="text" name="tujuan" required maxlength="255">
 
                 <label>Perihal</label>
-                <input type="text" name="perihal" required maxlength="255"
-                       placeholder="Contoh: Permohonan Data Siswa">
+                <input type="text" name="perihal" required maxlength="255">
 
                 <label>Tanggal Surat</label>
                 <input type="date" name="tanggal" required value="<?= date('Y-m-d') ?>">

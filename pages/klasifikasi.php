@@ -133,17 +133,11 @@ include __DIR__ . '/../includes/sidebar.php';
                 <label>Kode Kategori</label>
                 <input type="text" name="kode" required maxlength="20"
                        value="<?= $editData ? htmlspecialchars($editData['kode']) : '' ?>"
-                       placeholder="Contoh: KEP.008 atau 421.3/SU"
                        style="text-transform:uppercase">
-                <small class="text-muted" style="display:block;margin-top:-10px;margin-bottom:14px;">
-                    Boleh huruf, angka, dan karakter <code>. , / - _</code> (2–20 karakter).<br>
-                    Contoh: <code>UM.01</code>, <code>KEP.008</code>, <code>421.3/SU</code>
-                </small>
 
                 <label>Nama Kategori</label>
                 <input type="text" name="nama" required maxlength="100"
-                       value="<?= $editData ? htmlspecialchars($editData['nama']) : '' ?>"
-                       placeholder="Contoh: Undangan Rapat">
+                       value="<?= $editData ? htmlspecialchars($editData['nama']) : '' ?>">
 
                 <div class="form-actions">
                     <button type="submit"><?= $editData ? 'Simpan Perubahan' : 'Tambah' ?></button>

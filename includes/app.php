@@ -1,6 +1,10 @@
 <?php
 // includes/app.php
-// Helper URL dinamis dan nama instansi agar portabel di root domain maupun subfolder.
+// Helper versi aplikasi, URL dinamis, nama instansi, dan label role.
+
+if (!defined('APP_VERSION')) {
+    define('APP_VERSION', 'v1.03');
+}
 
 if (!function_exists('base_url')) {
     function base_url($path = '')
@@ -23,5 +27,17 @@ if (!function_exists('app_instansi')) {
     function app_instansi()
     {
         return defined('APP_INSTANSI') && APP_INSTANSI !== '' ? APP_INSTANSI : 'Instansi';
+    }
+}
+
+if (!function_exists('role_label')) {
+    function role_label($role)
+    {
+        $map = [
+            'admin_tu' => 'Administrator',
+            'kepsek'   => 'Kepala/Pimpinan',
+            'staf'     => 'Staf',
+        ];
+        return $map[$role] ?? ucwords(str_replace('_', ' ', (string) $role));
     }
 }

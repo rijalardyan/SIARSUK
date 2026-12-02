@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# SIARSUK v1.02 - Skrip Instalasi Otomatis untuk Ubuntu Server (20.04/22.04/24.04)
-# Menjalankan aplikasi standalone dengan Nginx/Apache + PHP + MariaDB (tanpa phpMyAdmin)
+# SIARSUK v1.03 - Skrip Instalasi Otomatis untuk Ubuntu Server (20.04/22.04/24.04)
+# Menjalankan aplikasi standalone dengan Nginx + PHP-FPM + MariaDB (tanpa phpMyAdmin)
 # ==============================================================================
 set -euo pipefail
 
@@ -13,23 +13,23 @@ fi
 
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+IP_DEVICE="$(hostname -I 2>/dev/null | awk '{print $1}')"
+if [ -z "${IP_DEVICE}" ]; then
+    IP_DEVICE="127.0.0.1"
+fi
+
 echo "=================================================="
-echo "  SIARSUK v1.02 - Installer Ubuntu Server"
+echo "  SIARSUK v1.03 - Installer Ubuntu Server"
+echo "  Stack: Nginx + PHP-FPM + MariaDB"
 echo "=================================================="
 echo "Lokasi aplikasi: ${APP_DIR}"
 echo ""
 
 # 1. Input Konfigurasi
-echo "Pilih Web Server:"
-echo "  1) Nginx + PHP-FPM (Direkomendasikan - lebih ringan)"
-echo "  2) Apache2 + mod_php"
-read -rp "Pilihan [1]: " WEB_CHOICE
-WEB_CHOICE="${WEB_CHOICE:-1}"
-
 read -rp "Nama Instansi [Instansi / Sekolah]: " APP_INSTANSI
 APP_INSTANSI="${APP_INSTANSI:-Instansi / Sekolah}"
 
-read -rp "Server Name / Domain (isi _ untuk semua IP/domain) [_]: " SERVER_NAME
+read -rp "Server Name / Domain (isi _ untuk semua IP/domain) (alamat ip device anda \"${IP_DEVICE}\") [_]: " SERVER_NAME
 SERVER_NAME="${SERVER_NAME:-_}"
 
 read -rp "Port Web Server (contoh: 80, atau 8780 jika berdampingan dgn web lain) [80]: " WEB_PORT
@@ -49,23 +49,17 @@ DEFAULT_DB_PASS="$(tr -dc 'A-Za-z0-9' </dev/urandom | head -c 16 || echo 'Siarsu
 read -rp "Password Database MariaDB [auto-generate]: " DB_PASS
 DB_PASS="${DB_PASS:-$DEFAULT_DB_PASS}"
 
-read -rp "Username Admin TU awal [admin]: " ADMIN_USER
+read -rp "Username Administrator awal [admin]: " ADMIN_USER
 ADMIN_USER="${ADMIN_USER:-admin}"
 
-read -rp "Password Admin TU awal [admin123]: " ADMIN_PASS
+read -rp "Password Administrator awal [admin123]: " ADMIN_PASS
 ADMIN_PASS="${ADMIN_PASS:-admin123}"
 
 echo ""
-echo ">>> [1/6] Memperbarui indeks paket & menginstal dependensi..."
+echo ">>> [1/6] Memperbarui indeks paket & menginstal Nginx, PHP-FPM, dan MariaDB..."
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
-
-COMMON_PKGS=(mariadb-server php-cli php-mysql php-mbstring php-fileinfo)
-if [ "${WEB_CHOICE}" = "2" ]; then
-    apt-get install -y "${COMMON_PKGS[@]}" apache2 libapache2-mod-php
-else
-    apt-get install -y "${COMMON_PKGS[@]}" nginx php-fpm
-fi
+apt-get install -y mariadb-server php-cli php-mysql php-mbstring php-fileinfo nginx php-fpm
 
 echo ">>> [2/6] Menyalakan layanan MariaDB..."
 systemctl enable --now mariadb
@@ -83,7 +77,7 @@ GRANT ALL PRIVILEGES ON \`${DB_NAME_ESC}\`.* TO '${DB_USER_ESC}'@'localhost';
 FLUSH PRIVILEGES;
 SQL
 
-echo ">>> [4/6] Mengimpor skema database & membuat akun Admin TU awal..."
+echo ">>> [4/6] Mengimpor skema database & membuat akun Administrator awal..."
 mariadb "${DB_NAME_ESC}" < "${APP_DIR}/database/siarsuk.sql"
 
 # Buat config/db.php secara aman menggunakan PHP
@@ -112,13 +106,13 @@ file_put_contents(getenv("APP_DIR") . "/config/db.php", $content);
 chown root:www-data "${APP_DIR}/config/db.php"
 chmod 640 "${APP_DIR}/config/db.php"
 
-# Buat/perbarui user admin_tu pertama menggunakan prepared statement
+# Buat/perbarui user administrator pertama menggunakan prepared statement
 ADMIN_USER="${ADMIN_USER}" ADMIN_PASS="${ADMIN_PASS}" APP_DIR="${APP_DIR}" \
 php -r '
 require getenv("APP_DIR") . "/config/db.php";
 $username = getenv("ADMIN_USER");
 $hash = password_hash(getenv("ADMIN_PASS"), PASSWORD_DEFAULT);
-$nama = "Administrator TU";
+$nama = "Administrator";
 $role = "admin_tu";
 $stmt = $conn->prepare(
     "INSERT INTO users (nama, username, password, role) VALUES (?, ?, ?, ?)
@@ -134,7 +128,7 @@ chown -R www-data:www-data "${APP_DIR}/uploads"
 chmod -R 755 "${APP_DIR}/uploads"
 
 PHP_VER="$(php -r 'echo PHP_MAJOR_VERSION . "." . PHP_MINOR_VERSION;')"
-for SAPI in fpm apache2 cli; do
+for SAPI in fpm cli; do
     if [ -d "/etc/php/${PHP_VER}/${SAPI}/conf.d" ]; then
         cat > "/etc/php/${PHP_VER}/${SAPI}/conf.d/99-siarsuk.ini" <<INI
 upload_max_filesize = 10M
@@ -143,49 +137,13 @@ INI
     fi
 done
 
-echo ">>> [6/6] Mengonfigurasi Web Server (port ${WEB_PORT})..."
-if [ "${WEB_CHOICE}" = "2" ]; then
-    a2enmod rewrite >/dev/null
-    if [ "${WEB_PORT}" != "80" ] && ! grep -Eq "^[[:space:]]*Listen[[:space:]]+${WEB_PORT}\b" /etc/apache2/ports.conf; then
-        echo "Listen ${WEB_PORT}" >> /etc/apache2/ports.conf
-    fi
-    cat > /etc/apache2/sites-available/siarsuk.conf <<APACHE
-<VirtualHost *:${WEB_PORT}>
-    ServerName ${SERVER_NAME}
-    DocumentRoot ${APP_DIR}
+echo ">>> [6/6] Mengonfigurasi Nginx + PHP-FPM (port ${WEB_PORT})..."
+PHP_SOCK="$(find /run/php -maxdepth 1 -name "php${PHP_VER}-fpm.sock" 2>/dev/null | head -n 1)"
+if [ -z "${PHP_SOCK}" ]; then
+    PHP_SOCK="/run/php/php${PHP_VER}-fpm.sock"
+fi
 
-    <Directory ${APP_DIR}>
-        Options -Indexes +FollowSymLinks
-        AllowOverride All
-        Require all granted
-    </Directory>
-
-    <DirectoryMatch "^${APP_DIR}/(config|database|includes)">
-        Require all denied
-    </DirectoryMatch>
-
-    <FilesMatch "^\.">
-        Require all denied
-    </FilesMatch>
-
-    ErrorLog \${APACHE_LOG_DIR}/siarsuk_error.log
-    CustomLog \${APACHE_LOG_DIR}/siarsuk_access.log combined
-</VirtualHost>
-APACHE
-
-    if [ "${WEB_PORT}" = "80" ]; then
-        a2dissite 000-default.conf >/dev/null 2>&1 || true
-    fi
-    a2ensite siarsuk.conf >/dev/null
-    apache2ctl configtest
-    systemctl reload apache2
-else
-    PHP_SOCK="$(find /run/php -maxdepth 1 -name "php${PHP_VER}-fpm.sock" 2>/dev/null | head -n 1)"
-    if [ -z "${PHP_SOCK}" ]; then
-        PHP_SOCK="/run/php/php${PHP_VER}-fpm.sock"
-    fi
-
-    cat > /etc/nginx/sites-available/siarsuk <<NGINX
+cat > /etc/nginx/sites-available/siarsuk <<NGINX
 server {
     listen ${WEB_PORT};
     server_name ${SERVER_NAME};
@@ -205,7 +163,7 @@ server {
         return 403;
     }
 
-    location ~* /(setup\.sh|README\.md)$ {
+    location ~* /(setup\.sh|uninstall\.sh|update\.sh|README\.md)$ {
         deny all;
         return 403;
     }
@@ -227,15 +185,15 @@ server {
 }
 NGINX
 
-    if [ "${WEB_PORT}" = "80" ]; then
-        rm -f /etc/nginx/sites-enabled/default
-    fi
-    ln -sf /etc/nginx/sites-available/siarsuk /etc/nginx/sites-enabled/siarsuk
-    nginx -t
-    systemctl enable --now "php${PHP_VER}-fpm"
-    systemctl reload "php${PHP_VER}-fpm"
-    systemctl reload nginx
+if [ "${WEB_PORT}" = "80" ]; then
+    rm -f /etc/nginx/sites-enabled/default
 fi
+ln -sf /etc/nginx/sites-available/siarsuk /etc/nginx/sites-enabled/siarsuk
+nginx -t
+systemctl enable --now "php${PHP_VER}-fpm"
+systemctl reload "php${PHP_VER}-fpm"
+systemctl enable --now nginx
+systemctl reload nginx
 
 if command -v ufw >/dev/null 2>&1 && ufw status | grep -q "Status: active"; then
     ufw allow "${WEB_PORT}/tcp" >/dev/null || true
@@ -248,9 +206,9 @@ fi
 
 echo ""
 echo "=================================================="
-echo "  Instalasi SIARSUK v1.02 Selesai!"
+echo "  Instalasi SIARSUK v1.03 Selesai!"
 echo "=================================================="
-echo "Akses aplikasi   : http://<IP-SERVER-UBUNTU>${PORT_SUFFIX}/"
+echo "Akses aplikasi   : http://${IP_DEVICE}${PORT_SUFFIX}/"
 echo "Username Admin   : ${ADMIN_USER}"
 echo "Password Admin   : ${ADMIN_PASS}"
 echo "Database         : ${DB_NAME_ESC} (user: ${DB_USER})"
