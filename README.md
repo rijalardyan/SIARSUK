@@ -32,7 +32,7 @@ Aplikasi ini menggunakan **Nginx + PHP-FPM + MariaDB** dan berjalan langsung tan
 
 ```bash
 # 1. Unduh repository ke server Ubuntu
-sudo git clone https://github.com/<username-anda>/siarsuk.git /var/www/siarsuk
+sudo git clone https://github.com/rijalardyan/SIARSUK/siarsuk.git /var/www/siarsuk
 cd /var/www/siarsuk
 
 # 2. Jalankan skrip setup otomatis
