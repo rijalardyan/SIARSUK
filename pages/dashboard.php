@@ -87,7 +87,10 @@ include __DIR__ . '/../includes/sidebar.php';
             <h1>Dashboard</h1>
             <p class="text-muted">Selamat datang, <?= htmlspecialchars($_SESSION['nama']) ?>!</p>
         </div>
-        <div class="date-now"><?= date('d F Y') ?></div>
+        <div class="datetime-box">
+            <div id="clockNow" class="clock-now"><?= date('H:i:s') ?></div>
+            <div class="date-now"><?= date('d F Y') ?></div>
+        </div>
     </div>
 
     <!-- ============ STAT CARDS ============ -->
@@ -183,6 +186,28 @@ include __DIR__ . '/../includes/sidebar.php';
         </div>
     </div>
 </main>
+
+<script>
+(function () {
+    const clockEl = document.getElementById('clockNow');
+    if (!clockEl) return;
+
+    const serverOffset = <?= time() * 1000 ?> - Date.now();
+    const formatter = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Jakarta',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+    });
+
+    function updateClock() {
+        clockEl.textContent = formatter.format(new Date(Date.now() + serverOffset));
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+})();
+</script>
 
 <?php if (!empty($labels)): ?>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>

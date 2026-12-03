@@ -3,7 +3,7 @@
 // Helper versi aplikasi, URL dinamis, nama instansi, dan label role.
 
 if (!defined('APP_VERSION')) {
-    define('APP_VERSION', 'v1.03');
+    define('APP_VERSION', 'v1.04');
 }
 
 if (!function_exists('base_url')) {

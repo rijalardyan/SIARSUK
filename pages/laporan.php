@@ -6,10 +6,18 @@ require_once __DIR__ . '/../config/db.php';
 $pageTitle = 'Laporan Rekapitulasi';
 
 // ============ FILTER ============
-$tahun      = (int) ($_GET['tahun'] ?? date('Y'));
-$tglAwal    = $_GET['tgl_awal']  ?? "{$tahun}-01-01";
-$tglAkhir   = $_GET['tgl_akhir'] ?? "{$tahun}-12-31";
-$kategoriId = $_GET['kategori'] ?? '';
+$tahunSekarang = (int) date('Y');
+$tglAwal       = $_GET['tgl_awal']  ?? "{$tahunSekarang}-01-01";
+$tglAkhir      = $_GET['tgl_akhir'] ?? "{$tahunSekarang}-12-31";
+$kategoriId    = $_GET['kategori'] ?? '';
+
+if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $tglAwal))  $tglAwal  = "{$tahunSekarang}-01-01";
+if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $tglAkhir)) $tglAkhir = "{$tahunSekarang}-12-31";
+
+$tahunAwal    = (int) substr($tglAwal, 0, 4);
+$tahunAkhir   = (int) substr($tglAkhir, 0, 4);
+$tahun        = $tahunAwal;
+$tahunDisplay = ($tahunAwal === $tahunAkhir) ? (string) $tahunAwal : "{$tahunAwal}–{$tahunAkhir}";
 
 // ============ QUERY DATA ============
 $sql = "SELECT s.*, k.kode AS kategori_kode, k.nama AS kategori_nama,
@@ -57,7 +65,7 @@ while ($r = $result->fetch_assoc()) {
 // ============ EXPORT CSV ============
 if (isset($_GET['export']) && $_GET['export'] === 'csv') {
     header('Content-Type: text/csv; charset=utf-8');
-    header('Content-Disposition: attachment; filename="laporan-surat-' . $tahun . '.csv"');
+    header('Content-Disposition: attachment; filename="laporan-surat-' . $tglAwal . '_sd_' . $tglAkhir . '.csv"');
     $output = fopen('php://output', 'w');
 
     fprintf($output, chr(0xEF) . chr(0xBB) . chr(0xBF)); // BOM Excel
@@ -81,6 +89,57 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv') {
     exit;
 }
 
+// ============ DOWNLOAD ARSIP ZIP ============
+if (isset($_GET['export']) && $_GET['export'] === 'zip') {
+    if (!class_exists('ZipArchive')) {
+        $error = 'Ekstensi PHP Zip (php-zip) belum aktif di server.';
+    } else {
+        $uploadDir = __DIR__ . '/../uploads/';
+        $arsipFiles = [];
+        foreach ($rows as $i => $r) {
+            if (!empty($r['file'])) {
+                $fullPath = $uploadDir . basename($r['file']);
+                if (is_file($fullPath)) {
+                    $safeNo = preg_replace('/[^A-Za-z0-9._-]/', '-', $r['no_surat']);
+                    $entryName = sprintf('%03d_%s_%s', $i + 1, $safeNo, basename($r['file']));
+                    $arsipFiles[] = ['path' => $fullPath, 'name' => $entryName];
+                }
+            }
+        }
+
+        if (empty($arsipFiles)) {
+            $error = 'Tidak ada file arsip yang dapat diunduh pada periode ini.';
+        } else {
+            $tmpBase = tempnam(sys_get_temp_dir(), 'siarsuk_zip_');
+            $zipPath = $tmpBase . '.zip';
+            @unlink($tmpBase);
+
+            $zip = new ZipArchive();
+            if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+                $error = 'Gagal membuat file arsip ZIP.';
+            } else {
+                foreach ($arsipFiles as $item) {
+                    $zip->addFile($item['path'], $item['name']);
+                }
+                $zip->close();
+
+                while (ob_get_level()) {
+                    ob_end_clean();
+                }
+
+                $zipFilename = 'arsip-surat-' . $tglAwal . '_sd_' . $tglAkhir . '.zip';
+                header('Content-Type: application/zip');
+                header('Content-Disposition: attachment; filename="' . $zipFilename . '"');
+                header('Content-Length: ' . filesize($zipPath));
+                header('Pragma: public');
+                readfile($zipPath);
+                @unlink($zipPath);
+                exit;
+            }
+        }
+    }
+}
+
 // ============ DAFTAR KATEGORI UNTUK FILTER ============
 $kategoriList = $conn->query("SELECT id, kode, nama FROM kategori ORDER BY kode");
 
@@ -99,18 +158,19 @@ include __DIR__ . '/../includes/sidebar.php';
         <div class="header-actions no-print">
             <a href="laporan_cetak.php?tahun=<?= $tahun ?>&tgl_awal=<?= urlencode($tglAwal) ?>&tgl_akhir=<?= urlencode($tglAkhir) ?>&kategori=<?= urlencode($kategoriId) ?>"
                target="_blank" class="btn-print">🖨️ Cetak Buku Agenda</a>
-            <a href="?tahun=<?= $tahun ?>&tgl_awal=<?= urlencode($tglAwal) ?>&tgl_akhir=<?= urlencode($tglAkhir) ?>&kategori=<?= urlencode($kategoriId) ?>&export=csv"
+            <a href="?tgl_awal=<?= urlencode($tglAwal) ?>&tgl_akhir=<?= urlencode($tglAkhir) ?>&kategori=<?= urlencode($kategoriId) ?>&export=csv"
                class="btn-export">⬇ Export CSV</a>
+            <a href="?tgl_awal=<?= urlencode($tglAwal) ?>&tgl_akhir=<?= urlencode($tglAkhir) ?>&kategori=<?= urlencode($kategoriId) ?>&export=zip"
+               class="btn-zip">📦 Download Arsip (ZIP)</a>
         </div>
     </div>
 
+    <?php if (isset($error)): ?>
+        <div class="alert-error no-print"><?= htmlspecialchars($error) ?></div>
+    <?php endif; ?>
+
     <div class="card no-print">
         <form method="GET" class="filter-bar">
-            <div>
-                <label>Tahun</label>
-                <input type="number" name="tahun" min="2000" max="2099"
-                       value="<?= $tahun ?>" required>
-            </div>
             <div>
                 <label>Tanggal Awal</label>
                 <input type="date" name="tgl_awal" value="<?= htmlspecialchars($tglAwal) ?>" required>
@@ -149,7 +209,7 @@ include __DIR__ . '/../includes/sidebar.php';
         </div>
         <div class="stat-card stat-orange">
             <div class="stat-icon">📅</div>
-            <div><h3><?= $tahun ?></h3><p>Tahun Anggaran</p></div>
+            <div><h3><?= htmlspecialchars($tahunDisplay) ?></h3><p>Tahun Periode</p></div>
         </div>
     </div>
 

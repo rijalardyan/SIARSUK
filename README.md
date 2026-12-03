@@ -2,7 +2,7 @@
 
 Aplikasi web berbasis PHP & MariaDB/MySQL untuk pencatatan, penomoran otomatis, pengarsipan file scan, dan pelaporan surat keluar instansi.
 
-Versi **1.03** dirancang agar siap disimpan di GitHub dan dapat langsung diunduh serta dijalankan secara mandiri (*standalone*) di **Ubuntu Server** menggunakan **Nginx + PHP-FPM + MariaDB** **tanpa memerlukan phpMyAdmin**.
+Versi **1.04** dirancang agar mempermudah penggunaan aplikasi.
 
 ---
 
@@ -24,6 +24,16 @@ Versi **1.03** dirancang agar siap disimpan di GitHub dan dapat langsung diunduh
    - Menampilkan versi aplikasi **`v1.03`** di bawah judul *Sistem Arsip Surat Keluar* pada sidebar (`includes/sidebar.php`).
    - Mengubah label tampilan role `admin_tu` menjadi **`Administrator`** dan `kepsek` menjadi **`Kepala/Pimpinan`** (`includes/app.php`, `includes/sidebar.php`, `pages/user.php`).
    - Menghapus placeholder contoh pada form input di `pages/surat_create.php` dan `pages/klasifikasi.php` serta teks bantuan kode di `pages/klasifikasi.php`.
+---
+
+## Perubahan Penting di v1.04
+1. ** Penambahan tombol download arsip dengan posisi sebelah tombol download csv pada halaman laporan. Yang mana file arsip yang terunduh tersebut otomatis dikompres dengan file zip sesuai periode yang dipilih. **
+2. Menghapus label dan input tahun pada "card no-print" karena pada pilihan tanggal awal dan tanggal akhir sudah ada tahun nya
+3. mengubah form Jenis Pimpinan yang mana memberikan pilihan lainnya jika pilihan lainnya dipilih maka dibawahnya muncul textbox yang mengisikan sendiri jenis pimpinan yang akan dicantumkan.
+4. menghapus label small pada persiapan Cetak Buku Agenda yang bertuliskan "Kosongkan jika bukan "Kepala Sekolah" - atau pilih dari daftar"
+5. pada tampilan dashboard tampilkan juga jam digital berjalan saat ini diatas tanggal saat ini
+6. mengubah warna nama instansi pada sidebar agar lebih terlihat dan sedikit memperbesar ukuran fontnya.
+7. menampilkan versi saat ini pada halaman login dibawah tombol masuk dengan tulisan 
 
 ---
 

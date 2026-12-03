@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# SIARSUK - Skrip Update Otomatis dari GitHub untuk Ubuntu Server
+# SIARSUK - Skrip Update Otomatis dari GitHub untuk Linux
 # Menarik pembaruan kode dari GitHub tanpa menimpa config/db.php dan arsip uploads/
 # Pemakaian:
 #   sudo bash update.sh            -> Update ke commit terbaru di branch aktif

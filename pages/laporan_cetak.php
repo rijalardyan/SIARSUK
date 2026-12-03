@@ -6,26 +6,31 @@ require_once __DIR__ . '/../config/db.php';
 $pageTitle = 'Cetak Buku Agenda';
 
 // ============ AMBIL FILTER (support GET & POST) ============
-$tahun      = (int) ($_POST['tahun']      ?? $_GET['tahun']      ?? date('Y'));
-$tglAwal    = $_POST['tgl_awal']  ?? $_GET['tgl_awal']  ?? "{$tahun}-01-01";
-$tglAkhir   = $_POST['tgl_akhir'] ?? $_GET['tgl_akhir'] ?? "{$tahun}-12-31";
+$tglAwal    = $_POST['tgl_awal']  ?? $_GET['tgl_awal']  ?? date('Y') . '-01-01';
+$tglAkhir   = $_POST['tgl_akhir'] ?? $_GET['tgl_akhir'] ?? date('Y') . '-12-31';
 $kategoriId = $_POST['kategori']  ?? $_GET['kategori']  ?? '';
 
-// ============ VALIDASI SEDERHANA ============
-if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $tglAwal))  $tglAwal  = "{$tahun}-01-01";
-if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $tglAkhir)) $tglAkhir = "{$tahun}-12-31";
+if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $tglAwal))  $tglAwal  = date('Y') . '-01-01';
+if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $tglAkhir)) $tglAkhir = date('Y') . '-12-31';
+
+$tahun = (int) ($_POST['tahun'] ?? $_GET['tahun'] ?? substr($tglAwal, 0, 4));
 
 // ============ MODE: CETAK ============
 $mode = ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cetak'])) ? 'cetak' : 'form';
 
 // ============ DATA INSTANSI & TTD ============
-$instansi     = trim($_POST['instansi']      ?? (defined('APP_INSTANSI') ? APP_INSTANSI : ''));
-$alamat       = trim($_POST['alamat']        ?? '');
-$kota         = trim($_POST['kota']          ?? '');
-$tanggalCetak = trim($_POST['tanggal_cetak'] ?? '');
-$jabatan      = trim($_POST['jabatan']       ?? 'Kepala Sekolah');
-$namaPimpinan = trim($_POST['nama_pimpinan'] ?? '');
-$nip          = trim($_POST['nip']           ?? '');
+$instansi       = trim($_POST['instansi']        ?? (defined('APP_INSTANSI') ? APP_INSTANSI : ''));
+$alamat         = trim($_POST['alamat']          ?? '');
+$kota           = trim($_POST['kota']            ?? '');
+$tanggalCetak   = trim($_POST['tanggal_cetak']   ?? '');
+$jabatanOpts    = ['Kepala Sekolah', 'Kepala Madrasah', 'Direktur', 'Ketua', 'Kepala Dinas'];
+$jabatanPilih   = trim($_POST['jabatan']         ?? 'Kepala Sekolah');
+$jabatanLainnya = trim($_POST['jabatan_lainnya'] ?? '');
+$jabatan        = ($jabatanPilih === 'Lainnya')
+    ? ($jabatanLainnya !== '' ? $jabatanLainnya : 'Pimpinan')
+    : $jabatanPilih;
+$namaPimpinan   = trim($_POST['nama_pimpinan']   ?? '');
+$nip            = trim($_POST['nip']             ?? '');
 
 // ============ QUERY DATA SURAT ============
 $rows        = [];
@@ -160,18 +165,26 @@ function tglIndo($iso)
     </div>
 
     <label>Jenis Pimpinan</label>
-    <select name="jabatan">
+    <?php $isLainnya = ($jabatanPilih === 'Lainnya'); ?>
+    <select name="jabatan" id="jabatanSelect">
         <?php
-        $jabatanOpts = ['Kepala Sekolah', 'Kepala Madrasah', 'Direktur', 'Ketua', 'Kepala Dinas'];
         foreach ($jabatanOpts as $opt):
-            $sel = ($jabatan === $opt) ? 'selected' : '';
+            $sel = (!$isLainnya && $jabatanPilih === $opt) ? 'selected' : '';
         ?>
             <option value="<?= htmlspecialchars($opt) ?>" <?= $sel ?>>
                 <?= htmlspecialchars($opt) ?>
             </option>
         <?php endforeach; ?>
+        <option value="Lainnya" <?= $isLainnya ? 'selected' : '' ?>>Lainnya</option>
     </select>
-    <div class="note">Kosongkan jika bukan "Kepala Sekolah" — atau pilih dari daftar.</div>
+
+    <div id="jabatanLainnyaWrap" style="display: <?= $isLainnya ? 'block' : 'none' ?>;">
+        <label>Tulis Jenis Pimpinan <span style="color:#d00">*</span></label>
+        <input type="text" name="jabatan_lainnya" id="jabatanLainnyaInput"
+               placeholder="Contoh: Kepala Bagian Umum / Dekan / Rektor"
+               value="<?= htmlspecialchars($jabatanLainnya) ?>"
+               <?= $isLainnya ? 'required' : '' ?>>
+    </div>
 
     <label>Nama Lengkap Pimpinan <span style="color:#d00">*</span></label>
     <input type="text" name="nama_pimpinan" required
@@ -185,11 +198,31 @@ function tglIndo($iso)
     <div class="note">Jika dikosongkan, baris NIP tidak akan ditampilkan pada hasil cetak.</div>
 
     <div class="actions">
-        <a href="laporan.php?tahun=<?= $tahun ?>&tgl_awal=<?= urlencode($tglAwal) ?>&tgl_akhir=<?= urlencode($tglAkhir) ?>&kategori=<?= urlencode($kategoriId) ?>"
+        <a href="laporan.php?tgl_awal=<?= urlencode($tglAwal) ?>&tgl_akhir=<?= urlencode($tglAkhir) ?>&kategori=<?= urlencode($kategoriId) ?>"
            class="btn btn-secondary">← Batal</a>
         <button type="submit" class="btn btn-primary">Lanjut ke Preview Cetak →</button>
     </div>
 </form>
+
+<script>
+(function () {
+    const sel  = document.getElementById('jabatanSelect');
+    const wrap = document.getElementById('jabatanLainnyaWrap');
+    const inp  = document.getElementById('jabatanLainnyaInput');
+    if (!sel || !wrap || !inp) return;
+
+    function toggleJabatanLainnya() {
+        const isOther = sel.value === 'Lainnya';
+        wrap.style.display = isOther ? 'block' : 'none';
+        inp.required = isOther;
+        if (isOther) {
+            inp.focus();
+        }
+    }
+
+    sel.addEventListener('change', toggleJabatanLainnya);
+})();
+</script>
 </body>
 </html>
 
@@ -339,9 +372,9 @@ function tglIndo($iso)
 
 <div class="toolbar no-print">
     <button onclick="window.print()" class="btn-print">🖨️ Cetak Sekarang</button>
-    <a href="laporan_cetak.php?tahun=<?= $tahun ?>&tgl_awal=<?= urlencode($tglAwal) ?>&tgl_akhir=<?= urlencode($tglAkhir) ?>&kategori=<?= urlencode($kategoriId) ?>"
+    <a href="laporan_cetak.php?tgl_awal=<?= urlencode($tglAwal) ?>&tgl_akhir=<?= urlencode($tglAkhir) ?>&kategori=<?= urlencode($kategoriId) ?>"
        class="btn-back">← Ubah Data</a>
-    <a href="laporan.php?tahun=<?= $tahun ?>&tgl_awal=<?= urlencode($tglAwal) ?>&tgl_akhir=<?= urlencode($tglAkhir) ?>&kategori=<?= urlencode($kategoriId) ?>"
+    <a href="laporan.php?tgl_awal=<?= urlencode($tglAwal) ?>&tgl_akhir=<?= urlencode($tglAkhir) ?>&kategori=<?= urlencode($kategoriId) ?>"
        class="btn-back">↩ Kembali ke Laporan</a>
 </div>
 

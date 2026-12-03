@@ -1,4 +1,4 @@
--- SIARSUK (Sistem Arsip Surat Keluar) - Skema Database v1.03
+-- SIARSUK (Sistem Arsip Surat Keluar) - Skema Database v1.04
 -- Kompatibel dengan MariaDB 10.x+ dan MySQL 8.x+
 
 SET NAMES utf8mb4;

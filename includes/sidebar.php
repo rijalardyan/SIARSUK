@@ -12,8 +12,8 @@ function isActive($file)
     <div class="sidebar-brand">
         <h3>Sistem Arsip Surat Keluar</h3>
         <small><?= htmlspecialchars(APP_VERSION) ?></small>
-        <small>Instansi</small>
-        <small><?= htmlspecialchars(app_instansi()) ?></small>
+        <small class="sidebar-instansi-label">Instansi</small>
+        <span class="sidebar-instansi"><?= htmlspecialchars(app_instansi()) ?></span>
     </div>
 
     <div class="sidebar-user">

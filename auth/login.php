@@ -25,6 +25,10 @@ if (file_exists(__DIR__ . '/../config/db.php')) {
             <input type="password" name="password" required>
             <button type="submit">Masuk</button>
         </form>
+        <div class="login-version">
+            <small>===== SIARSUK <?= htmlspecialchars(APP_VERSION) ?> =====</small><br>
+            <small>====== Project Ard ======</small>
+        </div>
     </div>
 </body>
 </html>
