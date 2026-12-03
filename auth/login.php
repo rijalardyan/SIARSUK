@@ -15,6 +15,9 @@ if (file_exists(__DIR__ . '/../config/db.php')) {
 <body class="login-page">
     <div class="login-box">
         <h2>Sistem Arsip Surat Keluar</h2>
+        <div class="login-version">
+            <small> <?= htmlspecialchars(APP_VERSION) ?> </small>
+        </div>
         <?php if (isset($_GET['error'])): ?>
             <div class="alert-error">Username atau password salah!</div>
         <?php endif; ?>
@@ -25,10 +28,6 @@ if (file_exists(__DIR__ . '/../config/db.php')) {
             <input type="password" name="password" required>
             <button type="submit">Masuk</button>
         </form>
-        <div class="login-version">
-            <small>===== SIARSUK <?= htmlspecialchars(APP_VERSION) ?> =====</small><br>
-            <small>====== Project Ard ======</small>
-        </div>
     </div>
 </body>
 </html>
