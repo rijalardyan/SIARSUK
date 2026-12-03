@@ -1,9 +1,7 @@
-# SIARSUK (Sistem Arsip Surat Keluar) — v1.03
+# SIARSUK (Sistem Arsip Surat Keluar) — v1.04
 
 Aplikasi web berbasis PHP & MariaDB/MySQL untuk pencatatan, penomoran otomatis, pengarsipan file scan, dan pelaporan surat keluar instansi.
-
 Versi **1.04** dirancang agar mempermudah penggunaan aplikasi.
-
 ---
 
 ## Fitur Utama
@@ -11,34 +9,25 @@ Versi **1.04** dirancang agar mempermudah penggunaan aplikasi.
 - **Upload & Preview Arsip Surat** (PDF, JPG, PNG maksimal 5 MB) dengan validasi ekstensi & MIME type.
 - **Manajemen Klasifikasi Arsip** (khusus `Administrator`) dengan kode fleksibel (`A-Z`, `0-9`, `.`, `,`, `/`, `-`, `_`).
 - **Manajemen Pengguna & Hak Akses** (`Administrator`, `Staf`, `Kepala/Pimpinan`).
-- **Laporan Rekapitulasi**, export **CSV** (UTF-8 BOM untuk Excel), serta **Cetak Buku Agenda** siap print A4 landscape.
-
+- **Laporan Rekapitulasi**, export **CSV** (UTF-8 BOM untuk Excel), export arsipdengan ZIP serta **Cetak Buku Agenda** siap print A4 landscape.
 ---
 
 ## Perubahan Penting di v1.03
 1. **Installer & Uninstaller Ubuntu Server (`setup.sh` & `uninstall.sh`):**
-   - `setup.sh` kini fokus menggunakan **Nginx + PHP-FPM + MariaDB** tanpa pilihan Apache2.
-   - Prompt `Server Name / Domain` pada `setup.sh` otomatis mendeteksi dan menampilkan **IP device** yang sedang diinstal.
-   - Menambahkan **`uninstall.sh`** untuk menghapus konfigurasi Nginx, limit PHP, database/user MariaDB (opsional), dan file instalasi secara bersih.
 2. **Pembaruan Tampilan & Label Role:**
-   - Menampilkan versi aplikasi **`v1.03`** di bawah judul *Sistem Arsip Surat Keluar* pada sidebar (`includes/sidebar.php`).
-   - Mengubah label tampilan role `admin_tu` menjadi **`Administrator`** dan `kepsek` menjadi **`Kepala/Pimpinan`** (`includes/app.php`, `includes/sidebar.php`, `pages/user.php`).
-   - Menghapus placeholder contoh pada form input di `pages/surat_create.php` dan `pages/klasifikasi.php` serta teks bantuan kode di `pages/klasifikasi.php`.
 ---
 
 ## Perubahan Penting di v1.04
-1. ** Penambahan tombol download arsip dengan posisi sebelah tombol download csv pada halaman laporan. Yang mana file arsip yang terunduh tersebut otomatis dikompres dengan file zip sesuai periode yang dipilih. **
-2. Menghapus label dan input tahun pada "card no-print" karena pada pilihan tanggal awal dan tanggal akhir sudah ada tahun nya
+1. Penambahan tombol download arsip dengan posisi sebelah tombol download csv pada halaman laporan. Yang mana file arsip yang terunduh tersebut otomatis dikompres dengan file zip sesuai periode yang dipilih.
+2. Menghapus label tahun pada halaman laporan karena pada pilihan tanggal awal dan tanggal akhir sudah ada tahun nya
 3. mengubah form Jenis Pimpinan yang mana memberikan pilihan lainnya jika pilihan lainnya dipilih maka dibawahnya muncul textbox yang mengisikan sendiri jenis pimpinan yang akan dicantumkan.
-4. menghapus label small pada persiapan Cetak Buku Agenda yang bertuliskan "Kosongkan jika bukan "Kepala Sekolah" - atau pilih dari daftar"
-5. pada tampilan dashboard tampilkan juga jam digital berjalan saat ini diatas tanggal saat ini
+4. menghapus label small pada persiapan Cetak Buku Agenda 
+5. pada tampilan dashboard menampilkan juga jam digital berjalan saat ini diatas tanggal saat ini
 6. mengubah warna nama instansi pada sidebar agar lebih terlihat dan sedikit memperbesar ukuran fontnya.
-7. menampilkan versi saat ini pada halaman login dibawah tombol masuk dengan tulisan 
-
+7. menampilkan versi saat ini pada halaman login
 ---
 
-## Cara Instalasi di Ubuntu Server (Otomatis)
-
+## Cara Instalasi di Linux Server
 Aplikasi ini menggunakan **Nginx + PHP-FPM + MariaDB** dan berjalan langsung tanpa phpMyAdmin.
 
 ```bash
@@ -57,15 +46,12 @@ Skrip `setup.sh` akan otomatis:
 - Membuat akun `Administrator` pertama.
 - Menghasilkan file `config/db.php` dan mengatur izin tulis folder `uploads/` untuk `www-data`.
 - Mengonfigurasi Virtual Host Nginx (termasuk port custom jika diinginkan) serta memblokir akses publik ke `config/`, `database/`, `includes/`, `setup.sh`, `uninstall.sh`, `update.sh`, dan eksekusi PHP di `uploads/`.
-
 ---
 
-## Cara Update Aplikasi dari GitHub (Ubuntu Server)
+## Cara Update Aplikasi dari GitHub (Linux Server)
 
 Karena `config/db.php` dan isi folder `uploads/` diabaikan oleh `.gitignore`, proses update dari GitHub **tidak akan menimpa pengaturan database maupun file arsip surat yang sudah tersimpan**.
-
 ### Opsi A: Update Otomatis Menggunakan `update.sh` (Direkomendasikan)
-
 1. Masuk ke folder instalasi SIARSUK di server Ubuntu (default: `/var/www/siarsuk`):
    ```bash
    cd /var/www/siarsuk
@@ -74,7 +60,7 @@ Karena `config/db.php` dan isi folder `uploads/` diabaikan oleh `.gitignore`, pr
    ```bash
    sudo bash update.sh
    ```
-3. *(Opsional)* Jika ingin update atau pindah ke tag/versi rilis tertentu (misalnya `v1.04`):
+3. Jika ingin update atau pindah ke tag/versi rilis tertentu (misalnya `v1.04`):
    ```bash
    sudo bash update.sh v1.04
    ```
@@ -86,7 +72,6 @@ Skrip `update.sh` akan otomatis:
 - Me-reload `php-fpm` dan `nginx` tanpa memutus layanan lama.
 
 ### Opsi B: Update Manual via Git CLI
-
 Jika ingin menjalankan perintah Git secara manual:
 ```bash
 cd /var/www/siarsuk
@@ -115,10 +100,8 @@ sudo bash update.sh v1.03
 
 ---
 
-## Cara Menghapus Instalasi (Uninstall) di Ubuntu Server
-
-Untuk menghapus instalasi SIARSUK dari Ubuntu Server, jalankan skrip `uninstall.sh`:
-
+## Cara Menghapus Instalasi (Uninstall) di Linux Server
+Untuk menghapus instalasi SIARSUK dari Linux Server, jalankan skrip `uninstall.sh`:
 ```bash
 cd /var/www/siarsuk
 sudo bash uninstall.sh
@@ -129,11 +112,9 @@ Skrip `uninstall.sh` akan memandu Anda untuk:
 2. Menghapus konfigurasi limit PHP (`99-siarsuk.ini`) serta menutup port custom di UFW (opsional).
 3. Menghapus database & user MariaDB SIARSUK (opsional, dengan konfirmasi agar data tidak hilang tanpa sengaja).
 4. Memilih pembersihan file aplikasi: hapus `config/db.php` saja, hapus `config/db.php` + isi `uploads/`, atau hapus seluruh folder instalasi.
-
 ---
 
 ## Cara Instalasi Manual (Opsional)
-
 1. Salin `config/db.example.php` menjadi `config/db.php`, lalu sesuaikan `$host`, `$user`, `$pass`, `$db`, dan `APP_INSTANSI`.
 2. Buat database di MariaDB/MySQL lalu impor `database/siarsuk.sql`:
    ```bash
@@ -146,11 +127,9 @@ Skrip `uninstall.sh` akan memandu Anda untuk:
    mariadb -u root -p siarsuk -e "INSERT INTO users (nama, username, password, role) VALUES ('Administrator', 'admin', '${HASH}', 'admin_tu');"
    ```
 4. Pastikan folder `uploads/` memiliki izin tulis dari web server (`chown -R www-data:www-data uploads/` di Linux).
-
 ---
 
 ## Struktur Direktori
-
 ```text
 .
 ├── .gitattributes
