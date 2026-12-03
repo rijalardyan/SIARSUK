@@ -161,7 +161,7 @@ include __DIR__ . '/../includes/sidebar.php';
             <a href="?tgl_awal=<?= urlencode($tglAwal) ?>&tgl_akhir=<?= urlencode($tglAkhir) ?>&kategori=<?= urlencode($kategoriId) ?>&export=csv"
                class="btn-export">⬇ Export CSV</a>
             <a href="?tgl_awal=<?= urlencode($tglAwal) ?>&tgl_akhir=<?= urlencode($tglAkhir) ?>&kategori=<?= urlencode($kategoriId) ?>&export=zip"
-               class="btn-zip">📦 Download Arsip (ZIP)</a>
+               class="btn-export">📦 Download Arsip (ZIP)</a>
         </div>
     </div>
 
