@@ -14,10 +14,7 @@ if (file_exists(__DIR__ . '/../config/db.php')) {
 </head>
 <body class="login-page">
     <div class="login-box">
-        <h2>Sistem Arsip Surat Keluar</h2>
-        <div class="login-version">
-            <small> <?= htmlspecialchars(APP_VERSION) ?> </small>
-        </div>
+        <h2>Sistem Arsip Surat Keluar<br><small><?= htmlspecialchars(APP_VERSION) ?></small></h2>
         <?php if (isset($_GET['error'])): ?>
             <div class="alert-error">Username atau password salah!</div>
         <?php endif; ?>
